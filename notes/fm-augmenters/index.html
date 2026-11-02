@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Foundation models as data augmenters | Dorian Joubaud</title>
+    <meta name="description" content="Four time series foundation models forecast slightly changed copies of real windows, and these forecasts become extra training examples for small forecasters. Tested on twelve datasets with as few as 250 real windows, against five standard augmentations and against the foundation models alone.">
+    <meta name="author" content="Dorian Joubaud">
+    <link rel="canonical" href="https://dorianjoubaud.com/notes/fm-augmenters/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Foundation models as data augmenters">
+    <meta property="og:description" content="Four time series foundation models forecast slightly changed copies of real windows, and these forecasts become extra training examples for small forecasters. Tested on twelve datasets with as few as 250 real windows, against five standard augmentations and against the foundation models alone.">
+    <meta property="og:url" content="https://dorianjoubaud.com/notes/fm-augmenters/">
+    <meta property="og:image" content="https://dorianjoubaud.com/notes/fm-augmenters/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="post.css">
+</head>
+<body>
+
+<nav class="topnav">
+    <div class="topnav__inner">
+        <a class="topnav__brand" href="../../">Dorian Joubaud</a>
+        <ul class="topnav__links">
+            <li><a href="../../#about">About</a></li>
+            <li><a href="../../#publications">Publications</a></li>
+            <li><a href="../../#notes">Notes</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main class="container note">
+
+    <p class="note__kicker">Note · November 2026</p>
+    <h1 class="note__title">Foundation models as data augmenters</h1>
+    <p class="note__dek">
+        On twelve datasets, I slightly changed the past of real training windows and let each of four foundation models
+        forecast what follows. Each changed past and its forecast form a labelled copy, an extra training example for a
+        small forecaster. I asked whether these copies help the small forecaster, whether they beat standard
+        augmentation, and how close they bring it to the foundation model alone.
+    </p>
+    <p class="note__meta">Dorian Joubaud</p>
+
+    <div class="tldr">
+        <p class="tldr__title">In short</p>
+        <ul>
+            <li>With only 250 real windows, the copies lower the error of the small forecaster on every dataset, in the
+                median over the four foundation models. On energy data, the median gain of PatchTST is 11&nbsp;%.</li>
+            <li>With 250 windows, copies from every foundation model help more than each of the five standard
+                augmentations, on every dataset but ETTm1.</li>
+            <li>With 250 windows, the foundation model alone still forecasts better in the median, and the copies halve
+                its lead on energy data. It owes this lead to the much longer past that it reads before each forecast,
+                and each of its forecasts takes hundreds to thousands of times the GPU time of one from the small
+                model.</li>
+        </ul>
+    </div>
+
+    <h2 id="problem">The problem</h2>
+    <p>
+        A small forecaster such as PatchTST or iTransformer learns from windows of a series. Each window holds 96 steps
+        of past and the 96 steps that follow. With a few hundred windows, such a model forecasts poorly. Most results
+        below give the small model 250 windows. They start one step apart, so they cover only about 18 days of hourly
+        data. The series in this study are long, so I mimic scarce data by training the small model on their latest
+        stretch only.
+    </p>
+    <p>
+        A foundation model needs no training on the series. When the small model has so few windows, the foundation
+        model usually forecasts better, but it is far slower to run. So you can either train a weak small model, or pay for the foundation
+        model at every forecast.
+    </p>
+    <p>
+        A third option is to let the foundation model make extra training examples for the small model. At forecast
+        time, only the small model runs.
+    </p>
+
+    <h2 id="copies">How a labelled copy is made</h2>
+    <p>Each extra example starts from a real training window.</p>
+    <ol>
+        <li>I take the stretch of the small model's training data that ends where the window's future begins. With 250
+            windows, it holds up to 256 steps, more than the 96 steps of the window, since a foundation model usually
+            forecasts better from a longer past. I change the stretch slightly: on each channel, I add a little noise,
+            shift the phases of its frequencies, or remove a few frequencies. The changed stretch stays at least 0.95
+            correlated with the real one.</li>
+        <li>A foundation model reads the changed stretch and forecasts the next 96 steps. These models give a
+            probabilistic forecast, and its mean or median is the label.</li>
+        <li>The last 96 changed steps and their label form a labelled copy, an extra example shaped like a real window.
+            The small model trains on the real windows and the copies together, and a weight chosen on validation sets
+            how much the copies count.</li>
+    </ol>
+    <p>
+        With 250 windows, each real window gets eight copies, and the foundation model labels them all before
+        training. This is the recipe of model compression
+        (<a href="https://doi.org/10.1145/1150402.1150464" target="_blank" rel="noopener">Buciluǎ et al., 2006</a>),
+        with the foundation model as the teacher and the small model as the student.
+    </p>
+    <p>
+        I used four foundation models, without fine-tuning: <a href="https://huggingface.co/amazon/chronos-2" target="_blank" rel="noopener">Chronos-2</a>
+        from Amazon, <a href="https://huggingface.co/google/timesfm-2.5-200m-pytorch" target="_blank" rel="noopener">TimesFM 2.5</a>
+        from Google, <a href="https://huggingface.co/thuml/sundial-base-128m" target="_blank" rel="noopener">Sundial</a>
+        from Tsinghua University and <a href="https://huggingface.co/Salesforce/moirai-1.1-R-base" target="_blank" rel="noopener">Moirai 1.1</a>
+        from Salesforce. They label the same copies, and each run of the small model uses the labels of one of them.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame fc" data-fc='{"cells":[["neso-500","National demand, Great Britain"]],"mode":"copies",
+            "choices":["chronos-2","timesfm-2.5","sundial","moirai-1.1"],"on":["chronos-2"]}'></div>
+        <figcaption>A training window of British national demand and one of its copies, not a test forecast. The dashed
+            changed past stays close to the real past. The black line is the real future of the window, and the coloured
+            line is the label of Chronos-2. Click another model to show its label. Values are in standard deviations from
+            the training mean.</figcaption>
+    </figure>
+
+    <h2 id="gain">How much the copies help</h2>
+    <p>
+        I compared each small model alone with the same model trained on the real windows and the copies. The error is
+        the test mean squared error, averaged over three runs.
+    </p>
+    <p>
+        Nine datasets come from energy. The four ETT datasets record two electricity transformers, and ERCOT, NESO,
+        DK1, IESO and MISO come from electricity grids. The three others come from a river, from bicycle and pedestrian
+        counters, and from car parks.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame">
+            <p class="fig__title">Error reduction from the copies, by dataset</p>
+            <p class="fig__sub">How much the copies lower the test error of the small model, median over the four foundation models</p>
+            <div id="fig-datasets"></div>
+        </div>
+    </figure>
+    <p>
+        With 250 real windows, the copies lower the error on every dataset, in the median over the four foundation
+        models. For PatchTST, the median gain is 11&nbsp;% on energy data and 20&nbsp;% outside energy. For iTransformer,
+        it is 12&nbsp;% and 18&nbsp;%. The gain is largest on MISO, where PatchTST alone has more than twice the error of
+        every foundation model.
+    </p>
+    <p>
+        With the full training data, from about 8&nbsp;400 to 108&nbsp;000 windows depending on the dataset, the median
+        gain of PatchTST falls to 2&nbsp;% on energy data and 6&nbsp;% outside energy.
+    </p>
+
+    <h3 id="labels">Where the gain comes from</h3>
+    <p>
+        To see what the foundation models bring, I compared three kinds of extra examples. I ran them with PatchTST on
+        ETT and ERCOT, from 250 to 2&nbsp;000 windows, with a weight of at most 0.75 on the extra examples. These runs gain
+        less than the medians with 250 windows above. On average, the error falls by:
+    </p>
+    <ul>
+        <li>5.6&nbsp;% when the extra examples are the copies that Sundial labelled,</li>
+        <li>4.8&nbsp;% when they are the real windows themselves, labelled once each by Sundial, without any change,</li>
+        <li>3.0&nbsp;% when they are the copies, labelled by a rule that repeats their last day.</li>
+    </ul>
+    <p>
+        So the labels do most of the work. A naive label already gives about half of the gain, and what the foundation
+        models learnt in pretraining adds the rest.
+    </p>
+
+    <h2 id="standard">Against standard augmentation</h2>
+    <p>
+        Standard augmentation transforms each real window as a whole, past and future together. Random oversampling
+        (ROS) repeats windows, jittering adds noise, time warping moves the peaks, and FrAug and Dominant Shuffle change
+        their frequencies. A labelled copy instead keeps a changed past and gets its future from the foundation model.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame">
+            <p class="fig__title">Error reduction by augmenter</p>
+            <p class="fig__sub">How much each method lowers the test error of the small model, median over the twelve datasets, with 250 real windows</p>
+            <div id="fig-augmenters"></div>
+        </div>
+    </figure>
+    <p>
+        With 250 windows, copies from every foundation model help more than each of the five standard augmentations, on
+        every dataset but ETTm1. In the median over the twelve datasets, the copies lower the error of PatchTST by 11.5
+        to 14.9&nbsp;%, depending on the foundation model. FrAug, the best standard method for PatchTST, lowers it by
+        2.4&nbsp;%. For iTransformer, Dominant Shuffle does best, and each foundation model gives about twice as much or
+        more.
+    </p>
+    <p>
+        Over the training sizes from 250 to 16&nbsp;000 windows where every method ran, the median gain of the copies is
+        still two to four times that of FrAug, the best standard method there.
+    </p>
+
+    <h2 id="alone">Against the foundation model alone</h2>
+    <p>
+        With 250 windows, the foundation model alone stays ahead of the small model, with or without copies, except
+        Moirai 1.1 on a few ETT datasets. On the energy datasets, PatchTST alone has 32&nbsp;% more error than the
+        foundation model in the median, and 17&nbsp;% more with the copies. The copies halve this gap on energy data, but
+        they do not close it.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame">
+            <p class="fig__title">Error above the foundation model alone, 250 real windows</p>
+            <p class="fig__sub">Median over the four foundation models and the datasets of each group. 0 is the foundation model alone.</p>
+            <div id="fig-gap"></div>
+        </div>
+    </figure>
+    <p>
+        With more windows, the small model with copies can beat the foundation model that labelled its copies, from
+        4&nbsp;000 windows for Chronos-2, TimesFM 2.5 and Sundial. With the full training data, PatchTST with copies beats
+        Moirai 1.1 on eleven of the twelve datasets, Sundial on six, TimesFM 2.5 on five and Chronos-2 only on the river.
+    </p>
+    <p>
+        Each forecast of a foundation model takes 232 to 1&nbsp;170 times the GPU time of a PatchTST forecast, measured on
+        ETTh1. The small model with copies needs the foundation model only before training: with 250 windows, the
+        foundation model labels 2&nbsp;000 copies, one forecast each.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame">
+            <p class="fig__title">Time of one forecast</p>
+            <p class="fig__sub">Time per window of seven channels on ETTh1, in ms, with batches of 256 on an A100 GPU. Each foundation model reads its usual history.</p>
+            <div id="fig-cost"></div>
+        </div>
+    </figure>
+
+    <h3 id="history">Why the foundation model stays ahead</h3>
+    <p>
+        When it forecasts alone, each foundation model reads a history of 1&nbsp;024 to 2&nbsp;880 steps, 43 to 120 days of
+        hourly data. The small model reads 96 steps, four days.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame fc" data-fc='{"cells":[["etth1-history","What each model reads"]],
+            "rules":[[-96,"small model"],[-1024,"Moirai 1.1"],[-2048,"Chronos-2 and TimesFM 2.5"],[-2880,"Sundial"]],
+            "ruleKey":"where a model starts to read","height":240}'></div>
+        <figcaption>Hourly oil temperature of the ETTh1 transformer, up to the end of its first test window. Each dashed
+            line marks where a model starts to read.</figcaption>
+    </figure>
+    <p>
+        I also gave each foundation model the same 96 steps as the small model. On the energy datasets, with the small
+        model trained on 250 to 4&nbsp;000 windows, every foundation model then did worse than the small model with
+        copies, in the median. With its usual, longer history, each one did better in the median.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame">
+            <p class="fig__title">Error of the small model with copies above each foundation model</p>
+            <p class="fig__sub">Energy datasets, small model trained on 250 to 4&nbsp;000 windows, median over 37 pairs of dataset and size. 0 is the foundation model, and a bar to the left means that the small model with copies makes less error.</p>
+            <div id="fig-history"></div>
+        </div>
+    </figure>
+    <p>
+        So with little data, the foundation model owes its lead to the history that it reads, more than to what it learnt
+        in pretraining. Here the series are long, but a truly short series would not offer that much history.
+    </p>
+
+    <h2 id="all">Two copies, channel by channel</h2>
+    <p>
+        These two copies come from the run with 1&nbsp;000 windows. There, I kept a random sample of 1&nbsp;000 labelled
+        copies per model, and these two are the only ones in all four samples, so I did not choose them. The gallery
+        shows their eight British channels.
+    </p>
+    <p>
+        On demand, the labels follow the daily cycle. On wind and on the IFA interconnector with France, they are much
+        flatter than the real series and can miss a rise. On solar they keep the daily swing, but can repeat a sunny day
+        where the real day had less sun. None of the models was given a weather forecast.
+    </p>
+    <figure class="fig">
+        <div class="fig__frame fc" id="explorer" data-fc='{"cells":[],"picker":"gallery","mode":"copies","start":7,
+            "choices":["chronos-2","timesfm-2.5","sundial","moirai-1.1"],
+            "on":["chronos-2","timesfm-2.5","sundial","moirai-1.1"]}'></div>
+        <figcaption>The plot opens on embedded wind, where all four labels miss the rise of the real series. Click a card
+            below to open it here.</figcaption>
+    </figure>
+    <div class="gallery" id="gallery"></div>
+
+    <h2 id="findings">If you train a small forecaster</h2>
+    <ul class="findings">
+        <li>With a few hundred real windows and a foundation model that you can run before training, label slightly
+            changed copies and train on both. With 250 windows, this lowered the error on every dataset in the
+            median.</li>
+        <li>Prefer these copies to standard augmentation. Over the training sizes from 250 to 16&nbsp;000 windows where
+            every method ran, their median gain was two to four times that of the best standard method.</li>
+        <li>Expect the largest gain where the foundation model forecasts far better than your small model, which you
+            can check on validation data. Where the small model alone was already ahead, the copies gave about
+            1.5&nbsp;% in the median, over all training sizes.</li>
+        <li>If you can pay for the foundation model at every forecast and it can read a long history, use it alone with
+            little data. With only the 96 steps of the small model, it lost its lead in the median.</li>
+        <li>Look at a few labels on channels that follow the weather, such as wind or solar power. On the British grid,
+            the labels could miss a rise in wind or repeat a sunny day.</li>
+    </ul>
+
+    <details class="method">
+        <summary>Method details</summary>
+        <ul>
+            <li>This study is a chapter of my PhD thesis. I wrote down my predictions before each new set of
+                experiments.</li>
+            <li>The small model trains on the most recent <i>N</i> windows of the training part, which start one step
+                apart. A setting is one dataset with one value of <i>N</i>.</li>
+            <li>ETT keeps its usual split, and each other dataset trains on its first 70&nbsp;% in time order. Values are in
+                standard deviations from the mean of the full training part, as usual on these benchmarks.</li>
+            <li>Scores are test mean squared errors on these values, averaged over three runs. A paired Wilcoxon test over
+                the twelve datasets, with a Holm correction, confirms each gain at the 5&nbsp;% level. This holds with
+                250 windows and with the full data, and when the four ETT datasets, which record two transformers, count
+                as two.</li>
+            <li>Each channel of a copy gets one of the three changes at random. The noise has 0.05 to 0.2 times the
+                channel's standard deviation, and phases shift by up to 0.5 radians. A change that brings the
+                correlation under 0.95 is halved, up to four times.</li>
+            <li>Each real window gets eight copies, or fewer above 4&nbsp;000 windows, with at most 32&nbsp;000 copies in
+                all. With PatchTST, thirty-two copies per window did no better than eight.</li>
+            <li>To label a copy, the foundation model reads only the stretch that trains the small model. It never sees
+                the validation or test period.</li>
+            <li>The label is the mean of the forecast for Chronos-2 and TimesFM 2.5, and the median of the samples for
+                Sundial and Moirai 1.1. Each choice did better on validation. Chronos-2 reads all channels of a window
+                together, and the three others read each channel alone, like PatchTST.</li>
+            <li>Each training step mixes a batch of real windows and a batch of copies, and a weight <i>w</i> sets how much
+                the copies count. I chose <i>w</i> on validation up to 0.75, or up to 1 for the foundation models on
+                energy data. For PatchTST, this wider choice stopped at 16&nbsp;000 windows, and the higher weights did not
+                lower its error further. I checked this with PatchTST only. The small model alone gets the same budget of
+                training steps, with early stopping on validation.</li>
+            <li>The standard methods use settings fixed in advance. Jittering adds noise of 0.03 standard deviations, and
+                time warping uses four knots. FrAug works at a rate of 0.2. My Dominant Shuffle permutes the four strongest
+                frequencies of a window, and these can include its mean level. Each method made as many windows as there
+                were copies.</li>
+            <li>The foundation models run zero-shot, with their history chosen on ETT and ERCOT validation data. I picked
+                them because their documentation does not list ETT among their training data, unlike that of
+                Lag-Llama, MOMENT and Moirai 2.0.</li>
+            <li>None of the four models lists NESO, DK1, IESO, MISO or the three series outside energy among its training
+                data.
+                This cannot be checked for Sundial and Moirai 1.1. Sundial's model card lists a collection that contains
+                ERCOT.</li>
+            <li>I set the recipe on ETT and ERCOT before adding the seven other datasets, except the choice of <i>w</i> up
+                to 1, made after the four grids came in. With 250 windows, these seven gain more than ETT and ERCOT, in
+                the median. Over all training sizes, the copies raised the error
+                only in rare cases, on the ETT datasets and the Willamette river, mostly with Moirai 1.1.</li>
+            <li>With the full training data, the small model with copies beats the foundation model that labelled its
+                copies only where the small model alone was ahead or less than 6&nbsp;% behind.</li>
+            <li>On the energy datasets with 250 to 4&nbsp;000 windows, Sundial, TimesFM 2.5 and Moirai 1.1 still beat
+                PatchTST with copies in some settings with only 96 steps, and Chronos-2 in none. In the median there,
+                Chronos-2, TimesFM 2.5 and Sundial lead again once they read 256 steps, and Moirai 1.1 once it reads
+                1&nbsp;024.</li>
+            <li>Outside energy, a logistic regression on spectral and summary features tells labelled copies from real
+                windows 82 to 89&nbsp;% of the time, and jittered windows from real ones 75&nbsp;% of the time. Yet the
+                copies help and jittering barely does.</li>
+            <li>Foundation models have been distilled into small forecasters before, in
+                <a href="https://doi.org/10.1109/ICASSP55912.2026.11460474" target="_blank" rel="noopener">DistilTS</a> and
+                <a href="https://doi.org/10.1145/3770855.3819018" target="_blank" rel="noopener">GUARD</a>. Here it works
+                with 250 windows, since the foundation model needs no training on the series.</li>
+            <li>I also fine-tuned Chronos-2 with its official recipe on ETT and ERCOT. With 250 windows, its error rose by
+                5 to 12&nbsp;% on three of the five datasets. With the full data it fell by 3 to 7&nbsp;% on all five,
+                which could erase some wins of the small model with copies.</li>
+            <li>The plotted copies come from the run with 1&nbsp;000 real windows, whose copies I sampled for plots.</li>
+            <li>Limits: one horizon of 96 steps, nine energy datasets and three outside energy, and a validation period of
+                full length whatever <i>N</i>, which a truly short series would not allow.</li>
+            <li>Data: NESO (NESO Open Data Licence), Energinet for DK1 (CC BY 4.0), IESO (with attribution), and EIA-930
+                for MISO and USGS for the Willamette (public domain). Zurich and Basel come from Stadt Zürich (CC0) and
+                Basel-Stadt (CC BY 4.0), ETT from Zhou et al. (2021) and ERCOT from the Chronos benchmark.</li>
+        </ul>
+    </details>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>© 2026 Dorian Joubaud. <a href="../../">Home</a>.</p>
+    </div>
+</footer>
+
+<script src="forecasts.js"></script>
+<script src="figures.js"></script>
+</body>
+</html>
