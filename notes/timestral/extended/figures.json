@@ -13,6 +13,10 @@
    "value": 1.5764
   },
   {
+   "model": "patchtst-fm-r2",
+   "value": 1.6117
+  },
+  {
    "model": "timesfm-3",
    "value": 1.7212
   },
@@ -23,6 +27,10 @@
   {
    "model": "toto2-2.5b",
    "value": 1.7982
+  },
+  {
+   "model": "chronos-2-synth",
+   "value": 1.8518
   },
   {
    "model": "chronos-2",
@@ -65,12 +73,24 @@
    "value": 2.6738
   },
   {
+   "model": "tirex-1.1",
+   "value": 2.9341
+  },
+  {
    "model": "tirex",
    "value": 3.0505
   },
   {
+   "model": "moirai-2",
+   "value": 3.238
+  },
+  {
    "model": "tirex-2",
    "value": 3.3535
+  },
+  {
+   "model": "timer-s1",
+   "value": 3.6136
   },
   {
    "model": "autoarima",

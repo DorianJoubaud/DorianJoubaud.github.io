@@ -10,14 +10,17 @@
     var NS = 'http://www.w3.org/2000/svg';
     var C = {
         timestral: '#e8590c', option: '#c2255c', chronos: '#862e9c', timesfm: '#6aa5ec', timesfm3: '#2a78d6', toto: '#1baf7a',
-        toto1: '#0b7f4a', timeh2o: '#1098ad', tabby: '#5c940d', tirex: '#2b2f77', tirex2: '#364fc7', t0: '#d21eff', classical: '#8a8f92', ink: '#1f2222', muted: '#6a6f72', rule: '#ececea', surface: '#ffffff'
+        toto1: '#0b7f4a', timeh2o: '#1098ad', tabby: '#5c940d', tirex: '#2b2f77', tirex2: '#364fc7', t0: '#d21eff',
+        ptst: '#3f6b00', timers1: '#c92a2a', moirai2: '#99582a', chronos2s: '#b57fd0', tirex11: '#7b8ff0', classical: '#8a8f92', ink: '#1f2222', muted: '#6a6f72', rule: '#ececea', surface: '#ffffff'
     };
     var NAMES = {
         'timestral-209m': 'Timestral 209M', 'timestral-123m': 'Timestral 123M', 'timestral-28m': 'Timestral 28M',
         'timestral-5m': 'Timestral 5M', 'chronos-2': 'Chronos-2', 'timesfm-2.5': 'TimesFM 2.5', 'timesfm-3': 'TimesFM 3.0',
         'toto2-2.5b': 'Toto 2.0 2.5B', 'toto2-1b': 'Toto 2.0 1B', 'toto2-313m': 'Toto 2.0 313M',
         'toto2-22m': 'Toto 2.0 22M', 'toto2-4m': 'Toto 2.0 4M', 'toto1': 'Toto 1.0, generative',
-        'timeh2o': 'TimeH2O', 'tabby': 'Tabby', 'tirex': 'TiRex 1.0', 'tirex-2': 'TiRex-2', 't0-gamma': 't0-gamma', 'autoarima': 'AutoARIMA', 'autoets': 'AutoETS', 'oracle': 'Best possible'
+        'timeh2o': 'TimeH2O', 'tabby': 'Tabby', 'tirex': 'TiRex 1.0', 'tirex-2': 'TiRex-2', 't0-gamma': 't0-gamma',
+        'patchtst-fm-r2': 'PatchTST-FM r2', 'timer-s1': 'Timer-S1', 'moirai-2': 'Moirai 2.0', 'chronos-2-synth': 'Chronos-2-Synth',
+        'tirex-1.1': 'TiRex 1.1', 'autoarima': 'AutoARIMA', 'autoets': 'AutoETS', 'oracle': 'Best possible'
     };
     function colorOf(model) {
         if (model.indexOf('timestral') === 0) return C.timestral;
@@ -31,6 +34,11 @@
         if (model === 'tirex') return C.tirex;
         if (model === 'tirex-2') return C.tirex2;
         if (model === 't0-gamma') return C.t0;
+        if (model === 'patchtst-fm-r2') return C.ptst;
+        if (model === 'timer-s1') return C.timers1;
+        if (model === 'moirai-2') return C.moirai2;
+        if (model === 'chronos-2-synth') return C.chronos2s;
+        if (model === 'tirex-1.1') return C.tirex11;
         return C.classical;
     }
     function fmt(v) {
@@ -186,10 +194,12 @@
             // the original study and the extended one share this script: a family is in the legend when its bars are there
             var has = {};
             F.overall.forEach(function (r) { has[r.model] = true; });
-            var fam = [['timeh2o', C.timeh2o, 'TimeH2O'], ['timestral-209m', C.timestral, 'Timestral'], ['chronos-2', C.chronos, 'Chronos-2'],
+            var fam = [['timeh2o', C.timeh2o, 'TimeH2O'], ['timestral-209m', C.timestral, 'Timestral'], ['patchtst-fm-r2', C.ptst, 'PatchTST-FM r2'], ['chronos-2', C.chronos, 'Chronos-2'],
+                       ['chronos-2-synth', C.chronos2s, 'Chronos-2-Synth'],
                        ['timesfm-2.5', C.timesfm, 'TimesFM 2.5'], ['timesfm-3', C.timesfm3, 'TimesFM 3.0'], ['toto2-2.5b', C.toto, 'Toto 2.0'],
                        ['toto1', C.toto1, 'Toto 1.0, generative'], ['t0-gamma', C.t0, 't0-gamma'], ['tabby', C.tabby, 'Tabby'], ['tirex', C.tirex, 'TiRex 1.0'],
-                       ['tirex-2', C.tirex2, 'TiRex-2']];
+                       ['tirex-1.1', C.tirex11, 'TiRex 1.1'], ['tirex-2', C.tirex2, 'TiRex-2'], ['moirai-2', C.moirai2, 'Moirai 2.0'],
+                       ['timer-s1', C.timers1, 'Timer-S1']];
             legend(box, fam.filter(function (f) { return has[f[0]]; }).map(function (f) { return { color: f[1], label: f[2] }; })
                            .concat([{ kind: 'dash', label: 'best possible (1)' }]));
             table(box, ['model', 'error / best possible'], F.overall.map(function (r) { return [NAMES[r.model], fmt(r.value)]; }));
