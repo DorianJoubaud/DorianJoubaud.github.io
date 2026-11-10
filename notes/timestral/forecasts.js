@@ -12,12 +12,15 @@
     var NS = 'http://www.w3.org/2000/svg';
     var C = {
         timestral: '#e8590c', option: '#c2255c', chronos: '#862e9c', timesfm: '#6aa5ec', timesfm3: '#2a78d6', toto: '#1baf7a',
-        totoBlock: '#e6a700', totoOption: '#7c4a03', toto1: '#0b7f4a', ruler: '#6a6f72',
+        totoBlock: '#e6a700', totoOption: '#7c4a03', toto1: '#0b7f4a', timeh2o: '#1098ad', tabby: '#5c940d', tirex: '#2b2f77', tirex2: '#364fc7',
+        ruler: '#6a6f72',
         ink: '#1f2222', past: '#9a9fa2', muted: '#6a6f72', rule: '#ececea', zero: '#c4c8c6', surface: '#ffffff'
     };
     var MODEL = { 'timestral-209m': 'Timestral 209M', 'chronos-2': 'Chronos-2', 'timesfm-2.5': 'TimesFM 2.5',
-                  'timesfm-3': 'TimesFM 3.0', 'toto2-2.5b': 'Toto 2.0 2.5B', 'toto1': 'Toto 1.0', 'linreg': 'Least-squares line' };
-    var VARIANT = { noclip: 'clip off', log: 'on log x', basehead: 'base quantile head', block768: 'median fed back', qpaths: 'quantile paths', meanfeed: 'mean fed back' };
+                  'timesfm-3': 'TimesFM 3.0', 'toto2-2.5b': 'Toto 2.0 2.5B', 'toto1': 'Toto 1.0', 'timeh2o': 'TimeH2O', 'tabby': 'Tabby',
+                  'tirex': 'TiRex 1.0', 'tirex-2': 'TiRex-2', 'linreg': 'Least-squares line' };
+    var VARIANT = { noclip: 'clip off', log: 'on log x', basehead: 'base quantile head', block768: 'median fed back', qpaths: 'quantile paths', meanfeed: 'mean fed back',
+                    paths: 'quantile paths', onepass: 'one pass', nanfeed: 'blocks fed back as missing values', nodiff: 'differencing off' };
     var MODE = { past_cov: 'leader as given', lead_known: 'leader shifted', multi_lag: 'leader as a second series', known_cov: 'with c' };
     var LABELS = {
         linear_up: 'Rising line', linear_down: 'Falling line', linear_cross: 'Line falling through zero',
@@ -73,11 +76,16 @@
         if (p.model.indexOf('toto2') === 0)                          // an option on Toto 2.0 gets its own colour
             return p.variant === 'block768' ? C.totoBlock : p.variant === 'default' ? C.toto : C.totoOption;
         if (p.model === 'toto1') return p.variant === 'meanfeed' ? C.totoBlock : C.toto1;
+        if (p.model === 'tirex-2' && p.variant === 'nanfeed') return C.tirex2;   // its only way beyond 320 steps here, not an option beside a default
         if (p.variant !== 'default' || p.mode === 'lead_known' || p.mode === 'known_cov') return C.option;
         if (p.model.indexOf('timestral') === 0) return C.timestral;
         if (p.model === 'chronos-2') return C.chronos;
         if (p.model === 'timesfm-2.5') return C.timesfm;
         if (p.model === 'timesfm-3') return C.timesfm3;
+        if (p.model === 'timeh2o') return C.timeh2o;
+        if (p.model === 'tabby') return C.tabby;
+        if (p.model === 'tirex') return C.tirex;
+        if (p.model === 'tirex-2') return C.tirex2;
         return C.ruler;
     }
     function fmt(v) {

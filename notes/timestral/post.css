@@ -30,6 +30,32 @@
     color: var(--color-faint);
     font-size: 0.85rem;
 }
+/* The original study and the extended one are two pages that share these styles and the scripts */
+.versions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+    margin: -0.6rem 0 2rem;
+}
+.versions__tabs {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--color-chip-bg);
+}
+.versions__tab, .versions__tab:hover {
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    border-bottom: none;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+.versions__tab:hover { color: var(--color-text); }
+.versions__tab--on, .versions__tab--on:hover { background: var(--color-text); color: #fff; }
+.versions__note { flex-basis: 100%; color: var(--color-muted); font-size: 0.88rem; }   /* under the tabs at every width */
 .note h2 {
     margin: 2.75rem 0 0.75rem;
     font-size: 1.35rem;

@@ -1,0 +1,148 @@
+{
+ "overall": [
+  {
+   "model": "timeh2o",
+   "value": 1.3431
+  },
+  {
+   "model": "timestral-209m",
+   "value": 1.5354
+  },
+  {
+   "model": "timestral-123m",
+   "value": 1.5764
+  },
+  {
+   "model": "timesfm-3",
+   "value": 1.7212
+  },
+  {
+   "model": "timestral-28m",
+   "value": 1.7883
+  },
+  {
+   "model": "toto2-2.5b",
+   "value": 1.7982
+  },
+  {
+   "model": "chronos-2",
+   "value": 1.856
+  },
+  {
+   "model": "toto2-1b",
+   "value": 1.9448
+  },
+  {
+   "model": "toto2-313m",
+   "value": 1.9588
+  },
+  {
+   "model": "timestral-5m",
+   "value": 2.0086
+  },
+  {
+   "model": "timesfm-2.5",
+   "value": 2.0204
+  },
+  {
+   "model": "toto2-22m",
+   "value": 2.1828
+  },
+  {
+   "model": "toto1",
+   "value": 2.2269
+  },
+  {
+   "model": "tabby",
+   "value": 2.5922
+  },
+  {
+   "model": "toto2-4m",
+   "value": 2.6738
+  },
+  {
+   "model": "tirex",
+   "value": 3.0505
+  },
+  {
+   "model": "tirex-2",
+   "value": 3.3535
+  },
+  {
+   "model": "autoarima",
+   "value": 6.7132
+  },
+  {
+   "model": "autoets",
+   "value": 8.6764
+  }
+ ],
+ "overall_n": 76,
+ "cov": [
+  {
+   "task": "known_link_rw",
+   "mode": "known_cov",
+   "oracle": null,
+   "timestral-209m": 0.0806,
+   "chronos-2": 0.11,
+   "timesfm-3": 0.0663,
+   "tirex-2": 0.1446,
+   "timeh2o": 0.1016
+  },
+  {
+   "task": "known_link_ar1",
+   "mode": "known_cov",
+   "oracle": null,
+   "timestral-209m": 0.0572,
+   "chronos-2": 0.0782,
+   "timesfm-3": 0.0488,
+   "tirex-2": 0.0776,
+   "timeh2o": 0.0589
+  },
+  {
+   "task": "lead_rw_L96",
+   "mode": "past_cov",
+   "oracle": 0.0,
+   "timestral-209m": 0.9923,
+   "timestral-209m_shifted": 0.0376,
+   "chronos-2": 0.9692,
+   "chronos-2_shifted": 0.1342,
+   "timesfm-3": 0.5377,
+   "timesfm-3_shifted": 0.0361,
+   "tirex-2": 0.9851,
+   "tirex-2_shifted": 0.197,
+   "timeh2o": null,
+   "timeh2o_shifted": 0.1063
+  },
+  {
+   "task": "lead_ar1_095_L96",
+   "mode": "past_cov",
+   "oracle": 0.0,
+   "timestral-209m": 1.0165,
+   "timestral-209m_shifted": 0.0309,
+   "chronos-2": 0.8618,
+   "chronos-2_shifted": 0.0809,
+   "timesfm-3": 0.6408,
+   "timesfm-3_shifted": 0.0203,
+   "tirex-2": 0.9882,
+   "tirex-2_shifted": 0.0714,
+   "timeh2o": null,
+   "timeh2o_shifted": 0.0489
+  },
+  {
+   "task": "lead_rw_L32",
+   "mode": "past_cov",
+   "oracle": 0.5368,
+   "timestral-209m": 0.8833,
+   "timestral-209m_shifted": 1.2076,
+   "chronos-2": 0.9549,
+   "chronos-2_shifted": 0.8509,
+   "timesfm-3": 0.5887,
+   "timesfm-3_shifted": 0.5852,
+   "tirex-2": 0.9358,
+   "tirex-2_shifted": 0.6175,
+   "timeh2o": null,
+   "timeh2o_shifted": 0.8324
+  }
+ ]
+}
