@@ -37,6 +37,10 @@
    "value": 1.9588
   },
   {
+   "model": "t0-gamma",
+   "value": 1.9684
+  },
+  {
    "model": "timestral-5m",
    "value": 2.0086
   },
@@ -87,7 +91,8 @@
    "chronos-2": 0.11,
    "timesfm-3": 0.0663,
    "tirex-2": 0.1446,
-   "timeh2o": 0.1016
+   "timeh2o": 0.1016,
+   "t0-gamma": 0.1039
   },
   {
    "task": "known_link_ar1",
@@ -97,7 +102,8 @@
    "chronos-2": 0.0782,
    "timesfm-3": 0.0488,
    "tirex-2": 0.0776,
-   "timeh2o": 0.0589
+   "timeh2o": 0.0589,
+   "t0-gamma": 0.0627
   },
   {
    "task": "lead_rw_L96",
@@ -112,7 +118,9 @@
    "tirex-2": 0.9851,
    "tirex-2_shifted": 0.197,
    "timeh2o": null,
-   "timeh2o_shifted": 0.1063
+   "timeh2o_shifted": 0.1063,
+   "t0-gamma": 1.0011,
+   "t0-gamma_shifted": 0.1001
   },
   {
    "task": "lead_ar1_095_L96",
@@ -127,7 +135,9 @@
    "tirex-2": 0.9882,
    "tirex-2_shifted": 0.0714,
    "timeh2o": null,
-   "timeh2o_shifted": 0.0489
+   "timeh2o_shifted": 0.0489,
+   "t0-gamma": 0.8736,
+   "t0-gamma_shifted": 0.0634
   },
   {
    "task": "lead_rw_L32",
@@ -142,7 +152,9 @@
    "tirex-2": 0.9358,
    "tirex-2_shifted": 0.6175,
    "timeh2o": null,
-   "timeh2o_shifted": 0.8324
+   "timeh2o_shifted": 0.8324,
+   "t0-gamma": 0.9812,
+   "t0-gamma_shifted": 0.6254
   }
  ]
 }

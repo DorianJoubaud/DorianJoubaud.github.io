@@ -10,14 +10,14 @@
     var NS = 'http://www.w3.org/2000/svg';
     var C = {
         timestral: '#e8590c', option: '#c2255c', chronos: '#862e9c', timesfm: '#6aa5ec', timesfm3: '#2a78d6', toto: '#1baf7a',
-        toto1: '#0b7f4a', timeh2o: '#1098ad', tabby: '#5c940d', tirex: '#2b2f77', tirex2: '#364fc7', classical: '#8a8f92', ink: '#1f2222', muted: '#6a6f72', rule: '#ececea', surface: '#ffffff'
+        toto1: '#0b7f4a', timeh2o: '#1098ad', tabby: '#5c940d', tirex: '#2b2f77', tirex2: '#364fc7', t0: '#d21eff', classical: '#8a8f92', ink: '#1f2222', muted: '#6a6f72', rule: '#ececea', surface: '#ffffff'
     };
     var NAMES = {
         'timestral-209m': 'Timestral 209M', 'timestral-123m': 'Timestral 123M', 'timestral-28m': 'Timestral 28M',
         'timestral-5m': 'Timestral 5M', 'chronos-2': 'Chronos-2', 'timesfm-2.5': 'TimesFM 2.5', 'timesfm-3': 'TimesFM 3.0',
         'toto2-2.5b': 'Toto 2.0 2.5B', 'toto2-1b': 'Toto 2.0 1B', 'toto2-313m': 'Toto 2.0 313M',
         'toto2-22m': 'Toto 2.0 22M', 'toto2-4m': 'Toto 2.0 4M', 'toto1': 'Toto 1.0, generative',
-        'timeh2o': 'TimeH2O', 'tabby': 'Tabby', 'tirex': 'TiRex 1.0', 'tirex-2': 'TiRex-2', 'autoarima': 'AutoARIMA', 'autoets': 'AutoETS', 'oracle': 'Best possible'
+        'timeh2o': 'TimeH2O', 'tabby': 'Tabby', 'tirex': 'TiRex 1.0', 'tirex-2': 'TiRex-2', 't0-gamma': 't0-gamma', 'autoarima': 'AutoARIMA', 'autoets': 'AutoETS', 'oracle': 'Best possible'
     };
     function colorOf(model) {
         if (model.indexOf('timestral') === 0) return C.timestral;
@@ -30,6 +30,7 @@
         if (model === 'tabby') return C.tabby;
         if (model === 'tirex') return C.tirex;
         if (model === 'tirex-2') return C.tirex2;
+        if (model === 't0-gamma') return C.t0;
         return C.classical;
     }
     function fmt(v) {
@@ -187,7 +188,7 @@
             F.overall.forEach(function (r) { has[r.model] = true; });
             var fam = [['timeh2o', C.timeh2o, 'TimeH2O'], ['timestral-209m', C.timestral, 'Timestral'], ['chronos-2', C.chronos, 'Chronos-2'],
                        ['timesfm-2.5', C.timesfm, 'TimesFM 2.5'], ['timesfm-3', C.timesfm3, 'TimesFM 3.0'], ['toto2-2.5b', C.toto, 'Toto 2.0'],
-                       ['toto1', C.toto1, 'Toto 1.0, generative'], ['tabby', C.tabby, 'Tabby'], ['tirex', C.tirex, 'TiRex 1.0'],
+                       ['toto1', C.toto1, 'Toto 1.0, generative'], ['t0-gamma', C.t0, 't0-gamma'], ['tabby', C.tabby, 'Tabby'], ['tirex', C.tirex, 'TiRex 1.0'],
                        ['tirex-2', C.tirex2, 'TiRex-2']];
             legend(box, fam.filter(function (f) { return has[f[0]]; }).map(function (f) { return { color: f[1], label: f[2] }; })
                            .concat([{ kind: 'dash', label: 'best possible (1)' }]));
@@ -198,6 +199,7 @@
                         lead_rw_L96: 'random walk, leader 96 steps ahead', lead_ar1_095_L96: 'AR(1), leader 96 steps ahead',
                         lead_rw_L32: 'random walk, leader 32 steps ahead' };
             var rows5 = [], more = F.cov.length && F.cov[0]['tirex-2'] !== undefined;   // the extended study
+            var t0 = F.cov.length && F.cov[0]['t0-gamma'] !== undefined;
             F.cov.forEach(function (r, i) {
                 var lead = r.task.indexOf('lead_') === 0;
                 rows5.push({ header: LBL[r.task], gap: i > 0 });
@@ -220,21 +222,28 @@
                 // TimeH2O takes covariates known in advance only, so a leader goes in shifted or not at all
                 rows5.push(lead ? { label: 'TimeH2O, shifted', value: r['timeh2o_shifted'], color: C.option, tick: r.oracle }
                                 : { label: 'TimeH2O', value: r['timeh2o'], color: C.timeh2o, tick: r.oracle });
+                if (r['t0-gamma'] === undefined) return;
+                // t0 takes a covariate observed over the past as one more variate of the context
+                rows5.push({ label: lead ? 't0-gamma, as given' : 't0-gamma', value: r['t0-gamma'], color: C.t0, tick: r.oracle });
+                if (lead) rows5.push({ label: 't0-gamma, shifted', value: r['t0-gamma_shifted'], color: C.option, tick: r.oracle });
             });
             bars(box, rows5, { max: 1.3, ref: 1, aria: 'Error with the covariate divided by the error without it.' });
             legend(box, [{ color: C.timestral, label: 'Timestral 209M' }, { color: C.chronos, label: 'Chronos-2' },
                          { color: C.timesfm3, label: 'TimesFM 3.0' }]
                         .concat(more ? [{ color: C.tirex2, label: 'TiRex-2' }, { color: C.timeh2o, label: 'TimeH2O' }] : [])
+                        .concat(t0 ? [{ color: C.t0, label: 't0-gamma' }] : [])
                         .concat([{ color: C.option, label: 'leader shifted into a known covariate' },
                          { kind: 'tick', label: 'best possible' }, { kind: 'dash', label: 'no gain (1)' }]));
             table(box, ['task', 'Timestral 209M', 'shifted', 'Chronos‑2', 'shifted', 'TimesFM 3.0', 'shifted']
-                       .concat(more ? ['TiRex‑2', 'shifted', 'TimeH2O', 'shifted'] : []).concat(['best possible']), F.cov.map(function (r) {
+                       .concat(more ? ['TiRex‑2', 'shifted', 'TimeH2O', 'shifted'] : []).concat(t0 ? ['t0‑gamma', 'shifted'] : [])
+                       .concat(['best possible']), F.cov.map(function (r) {
                 var lead = r.task.indexOf('lead_') === 0;
                 return [LBL[r.task], fmt(r['timestral-209m']), r['timestral-209m_shifted'] === undefined ? '' : fmt(r['timestral-209m_shifted']),
                         fmt(r['chronos-2']), r['chronos-2_shifted'] === undefined ? '' : fmt(r['chronos-2_shifted']),
                         fmt(r['timesfm-3']), r['timesfm-3_shifted'] === undefined || r.oracle !== 0 ? '' : fmt(r['timesfm-3_shifted'])]
                     .concat(more ? [fmt(r['tirex-2']), r['tirex-2_shifted'] === undefined ? '' : fmt(r['tirex-2_shifted']),
                                     lead ? '' : fmt(r['timeh2o']), r['timeh2o_shifted'] === undefined ? '' : fmt(r['timeh2o_shifted'])] : [])
+                    .concat(t0 ? [fmt(r['t0-gamma']), r['t0-gamma_shifted'] === undefined ? '' : fmt(r['t0-gamma_shifted'])] : [])
                     .concat([r.oracle === null ? 'n/a' : fmt(r.oracle)]);
             }));
         }

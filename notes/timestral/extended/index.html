@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Timestral with a ruler and a pencil, extended study | Dorian Joubaud</title>
-    <meta name="description" content="Mistral AI's Timestral models in all four sizes, tested along with Chronos-2, TimesFM 2.5 and 3.0, Toto 2.0 and 1.0, TiRex 1.0 and TiRex-2, Tabby and TimeH2O on series that are simple enough to forecast with a ruler and a pencil, where we know the best forecast that anyone could make.">
+    <meta name="description" content="Mistral AI's Timestral models in all four sizes, tested along with Chronos-2, TimesFM 2.5 and 3.0, Toto 2.0 and 1.0, TiRex 1.0 and TiRex-2, Tabby, TimeH2O and t0-gamma on series that are simple enough to forecast with a ruler and a pencil, where we know the best forecast that anyone could make.">
     <meta name="author" content="Dorian Joubaud, Pierre Glandon">
     <link rel="canonical" href="https://dorianjoubaud.com/notes/timestral/extended/">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Timestral with a ruler and a pencil, extended study">
-    <meta property="og:description" content="Mistral AI's Timestral models in all four sizes, tested along with Chronos-2, TimesFM 2.5 and 3.0, Toto 2.0 and 1.0, TiRex 1.0 and TiRex-2, Tabby and TimeH2O on series that are simple enough to forecast with a ruler and a pencil, where we know the best forecast that anyone could make.">
+    <meta property="og:description" content="Mistral AI's Timestral models in all four sizes, tested along with Chronos-2, TimesFM 2.5 and 3.0, Toto 2.0 and 1.0, TiRex 1.0 and TiRex-2, Tabby, TimeH2O and t0-gamma on series that are simple enough to forecast with a ruler and a pencil, where we know the best forecast that anyone could make.">
     <meta property="og:url" content="https://dorianjoubaud.com/notes/timestral/extended/">
     <meta property="og:image" content="https://dorianjoubaud.com/notes/timestral/og.png">
     <meta property="og:image:width" content="1200">
@@ -42,7 +42,7 @@
     <h1 class="note__title">Timestral with a ruler and a pencil</h1>
     <p class="note__dek">
         We tested Mistral AI's new Timestral models on series that are simple enough to forecast with a ruler and a pencil,
-        where we know the best forecast that anyone could make. We ran all four sizes, along with nine other
+        where we know the best forecast that anyone could make. We ran all four sizes, along with ten other
         foundation models.
     </p>
     <p class="note__meta">Dorian Joubaud, with Pierre Glandon</p>
@@ -51,7 +51,7 @@
             <a class="versions__tab" href="../">Original study</a>
             <a class="versions__tab versions__tab--on" href="./" aria-current="page">Extended study</a>
         </span>
-        <span class="versions__note">This version adds TiRex 1.0, TiRex-2, Tabby and TimeH2O to the original study.</span>
+        <span class="versions__note">This version adds TiRex 1.0, TiRex-2, Tabby, TimeH2O and t0-gamma to the original study.</span>
     </nav>
 
     <div class="tldr">
@@ -63,7 +63,7 @@
             <li>On a random walk or an AR(1) (autoregressive of order 1), its 80&nbsp;% band collapses beyond 1&nbsp;024 steps, because by default the median of each block is
                 fed back as if it had been observed. Much of the band comes back without retraining when quantile paths
                 are fed back instead, as Chronos-2 does.</li>
-            <li>Like Chronos-2, Toto and TiRex-2, it makes little use of a series that runs 96 steps ahead of a random walk,
+            <li>Like Chronos-2, Toto, TiRex-2 and t0-gamma, it makes little use of a series that runs 96 steps ahead of a random walk,
                 although that series holds the whole future. Timestral's error falls by 96&nbsp;% once the same series is shifted by its lead and
                 passed as a covariate known in advance.</li>
         </ul>
@@ -142,7 +142,7 @@
     <p>
         Besides Timestral in its four sizes, we ran Chronos-2 from Amazon, TimesFM 2.5 and 3.0 from Google, the
         five sizes of Toto 2.0 and the previous Toto 1.0 from Datadog, TiRex 1.0 and TiRex-2 from NXAI, Tabby from
-        Huawei Noah's Ark Lab and TimeH2O-v1 from H2O.ai.
+        Huawei Noah's Ark Lab, TimeH2O-v1 from H2O.ai and t0-gamma from The Forecasting Company.
     </p>
     <figure class="fig">
         <div class="fig__frame">
@@ -158,7 +158,8 @@
         10&nbsp;% noise the three models are level. TiRex 1.0, TiRex-2 and Tabby are on average within 9&nbsp;% of the best
         possible on the random processes, and fall behind on the shapes with 1&nbsp;% noise. TiRex-2 differences a
         series that a straight line fits well, which costs it on lines, and with this option off it is at 2.81
-        instead of 3.35. Timestral was pre-trained on synthetic series alone, before a post-training
+        instead of 3.35. t0-gamma ends at 1.97, between Chronos-2 and TimesFM 2.5, held back by the shapes with
+        1&nbsp;% noise and most of all by the level shift. Timestral was pre-trained on synthetic series alone, before a post-training
         on real data, so our series may sit closer to its training data than to that of the other models.
     </p>
 
@@ -175,7 +176,7 @@
     </p>
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E2__linear_up__C128_H96_n0.01","128 steps of history"],["E1__linear_up__C512_H96_n0.01","512 steps"]],
-            "choices":["timestral-209m","timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","tabby","tirex","tirex-2",["tirex-2/nodiff","opt","TiRex-2, differencing off"],"linreg"],"on":["timestral-209m","chronos-2"]}'></div>
+            "choices":["timestral-209m","timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","tirex","tirex-2",["tirex-2/nodiff","opt","TiRex-2, differencing off"],"linreg"],"on":["timestral-209m","chronos-2"]}'></div>
         <figcaption>Each plot shows the first series of the task, not one that we picked. Click a model to add or remove
             it, hover over the plot to read the values, and drag across it to zoom in, with a double-click to zoom back
             out.</figcaption>
@@ -191,20 +192,20 @@
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E1__exp_k1__C512_H96_n0.01","e¹"],["E1__exp_k3__C512_H96_n0.01","e³"],["E1__exp_k5__C512_H96_n0.01","e⁵"],["E1__exp_k10__C512_H96_n0.01","e¹⁰"]],
             "start":3,
-            "choices":["timestral-209m",["timestral-209m/log",null,"on log x"],"timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b",["toto2-2.5b/log",null,"Toto 2.0 2.5B, on log x"],"toto1","tabby","tirex","tirex-2"],"on":["timestral-209m","timestral-209m/log"]}'></div>
+            "choices":["timestral-209m",["timestral-209m/log",null,"on log x"],"timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b",["toto2-2.5b/log",null,"Toto 2.0 2.5B, on log x"],"toto1","t0-gamma","tabby","tirex","tirex-2"],"on":["timestral-209m","timestral-209m/log"]}'></div>
         <figcaption>The growth is counted over the 512 steps of context, with 1&nbsp;% multiplicative noise.</figcaption>
     </figure>
 
     <h2 id="breaks">Breaks, gaps and slow cycles</h2>
     <p>
         Timestral follows a recent level shift and crosses a gap in its history at little cost, whereas after a shift
-        Chronos-2's band still reaches back to the old level. On a slow cycle of period 300, TimeH2O does best from
+        Chronos-2's band still reaches back to the old level, and the forecast of t0-gamma falls back halfway to it. On a slow cycle of period 300, TimeH2O does best from
         256 steps of history on, and Timestral only comes close with 4&nbsp;096 steps. No model copes with a chirp,
         whose period keeps shrinking.
     </p>
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E1__level_shift__C512_H96_n0.01","level shift"],["E1__trend_break__C512_H96_n0.01","trend that turns"],["E1__spike__C512_H96_n0.01","spike"],["E1__missing_block__C512_H96_n0.01","gap"],["E1__sine_p300__C512_H96_n0.01","slow cycle"],["E1__chirp__C512_H96_n0.01","chirp"]],
-            "choices":["timestral-209m","timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","tabby","tirex","tirex-2"],"on":["timestral-209m","chronos-2"]}'></div>
+            "choices":["timestral-209m","timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","tirex","tirex-2"],"on":["timestral-209m","chronos-2"]}'></div>
     </figure>
 
     <h2 id="horizon">Long horizons</h2>
@@ -216,7 +217,7 @@
     </p>
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E3__rw__C4096_H4096_n0","random walk"],["E3__linear_up__C4096_H4096_n0.01","line"]],
-            "choices":["timestral-209m","timeh2o","chronos-2",["timesfm-2.5/basehead",null,"TimesFM 2.5"],"timesfm-3","toto2-2.5b","toto1","tabby","linreg"],
+            "choices":["timestral-209m","timeh2o","chronos-2",["timesfm-2.5/basehead",null,"TimesFM 2.5"],"timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","linreg"],
             "on":["timestral-209m","chronos-2","timesfm-3"],"rule":[1024,"new block"],"ruleKey":"new block, where Timestral feeds back its median","every":1024,"blocks":true,"cover":true}'></div>
         <figcaption>The models forecast 4&nbsp;096 steps ahead from 4&nbsp;096 steps of history. At each dashed line,
             Timestral feeds back the median of the previous block. TimesFM 2.5 feeds its median back every 128 steps
@@ -289,8 +290,9 @@
         <div class="fig__frame fc" data-fc='{"cells":[["E3__rw__C4096_H4096_n0","random walk"],["E3__ar1_09__C4096_H4096_n0","AR(1)"],["E3__linear_up__C4096_H4096_n0.01","line"],["E3__sine_p24__C4096_H4096_n0.01","sine",[3584,4096]]],
             "choices":[["timestral-209m",null,"Timestral 209M, default decoding"],["timestral-209m/qpaths","q","Timestral 209M, quantile paths"],"chronos-2",
                        "timesfm-3",["toto2-2.5b/qpaths",null,"Toto 2.0 2.5B, quantile paths"],
-                       ["timeh2o",null,"TimeH2O, one pass"],["timeh2o/paths","q","TimeH2O, quantile paths"],["tirex-2/qpaths","q","TiRex-2, quantile paths"]],
-            "on":["timestral-209m","timestral-209m/qpaths"],"rule":[1024,"new block"],"ruleKey":"new block, where the median or the nine deciles are fed back","every":1024,"blocks":true,"cover":true}'></div>
+                       ["timeh2o",null,"TimeH2O, one pass"],["timeh2o/paths","q","TimeH2O, quantile paths"],["tirex-2/qpaths","q","TiRex-2, quantile paths"],
+                       ["t0-gamma",null,"t0-gamma, its 21 paths"],["t0-gamma/q9","q","t0-gamma, nine paths"],["t0-gamma/onepass","q","t0-gamma, one pass"]],
+            "on":["timestral-209m","timestral-209m/qpaths"],"rule":[1024,"new block"],"ruleKey":"new block, where the median or the quantile paths are fed back","every":1024,"blocks":true,"cover":true}'></div>
         <figcaption>The same weights, with the default decoding and through quantile paths. At each dashed line, the
             first feeds back the median of the previous block and the second its nine deciles. The sine opens on its
             last 512 steps.</figcaption>
@@ -302,7 +304,11 @@
         2&nbsp;048 or 4&nbsp;096 steps ahead, and every block after the first takes nine forward passes instead of one.
         On the random walk, the paths only slow the collapse of the band of the largest Toto 2.0. They do not save
         that of TiRex-2, which ends at 4&nbsp;%, and TimeH2O's own port of them brings its band down to 22&nbsp;%
-        over the last block, against 75&nbsp;% in one pass.
+        over the last block, against 75&nbsp;% in one pass. t0-gamma ships these paths as its own decoding beyond
+        1&nbsp;024 steps, with one path per quantile that the caller asks for. With its 21 trained levels, its band
+        contains the truth 50&nbsp;% of the time over the last block, and 34&nbsp;% when we ask for the nine deciles
+        only. In one pass it reaches 53&nbsp;%, so what is fed back explains little. Its band widens like the best
+        possible one for about 500 steps, then levels off, and at 4&nbsp;096 steps it is half as wide.
     </p>
 
     <h2 id="cov">A series running ahead of the target</h2>
@@ -311,7 +317,7 @@
         the target, even when it holds the whole future
         (<a href="https://arxiv.org/abs/2610.02058" target="_blank" rel="noopener">Ghoroghchian et al., 2026</a>). We
         gave our models the target itself 96 steps ahead, observed over the past only, so that its last 96 values are
-        exactly the future to forecast. Timestral, Chronos-2, TiRex-2 and both Toto models make little use of it, and TimesFM
+        exactly the future to forecast. Timestral, Chronos-2, TiRex-2, t0-gamma and both Toto models make little use of it, and TimesFM
         3.0 uses only part of it. Shifted back by its lead, the same series becomes a covariate known in advance, which every model that takes one uses well on the random walk and the AR(1).
     </p>
     <figure class="fig">
@@ -320,6 +326,7 @@
                        ["chronos-2@past_cov",null,"Chronos-2, as given"],["chronos-2@lead_known","v","Chronos-2, shifted"],
                        ["timesfm-3@past_cov",null,"TimesFM 3.0, as given"],
                        ["tirex-2@past_cov",null,"TiRex-2, as given"],["tirex-2@lead_known","v","TiRex-2, shifted"],["timeh2o@lead_known","v","TimeH2O, shifted"],
+                       ["t0-gamma@past_cov",null,"t0-gamma, as a second series"],["t0-gamma@lead_known","v","t0-gamma, shifted"],
                        ["toto2-2.5b@multi_lag",null,"Toto 2.0 2.5B, as a second series"],["toto1@multi_lag",null,"Toto 1.0, as a second series"]],
             "on":["timestral-209m@past_cov","timestral-209m@lead_known"],"lane":"past_cov","laneLabel":"leading series, given over the past",
             "laneKey":"its last values, the target&#39;s next steps","oracle":"oracle@lead_known","summary":"alone"}'></div>
@@ -340,6 +347,7 @@
         a quarter, and with 96 steps none. Toto 2.0 takes no covariates and Toto 1.0 only
         covariates known in advance, so we gave both the leading series as a second series, as Layer 6 did in
         <a href="https://github.com/layer6ai-labs/SimpleTimeBench" target="_blank" rel="noopener">SimpleTimeBench</a>.
+        t0-gamma got it the same way, which is how its package takes a covariate that is observed over the past only.
     </p>
 
     <h2 id="all">Every kind of series</h2>
@@ -349,7 +357,7 @@
     </p>
     <figure class="fig">
         <div class="fig__frame fc" id="explorer" data-fc='{"cells":[],"picker":"gallery",
-            "choices":["timestral-209m",["timestral-209m/noclip","opt","clip off"],["timestral-209m/log","opt","on log x"],"timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","tabby","tirex","tirex-2",["tirex-2/nodiff","opt","TiRex-2, differencing off"],"linreg"],
+            "choices":["timestral-209m",["timestral-209m/noclip","opt","clip off"],["timestral-209m/log","opt","on log x"],"timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma",["t0-gamma/noclip","opt","t0-gamma, clip off"],"tabby","tirex","tirex-2",["tirex-2/nodiff","opt","TiRex-2, differencing off"],"linreg"],
             "on":["timestral-209m","chronos-2"]}'></div>
     </figure>
     <div class="viewer__legend cards__legend">
@@ -391,11 +399,12 @@
                 50&nbsp;% and 90&nbsp;% quantiles.</li>
             <li>Timestral ran with its defaults, then once with <code>symmetric_averaging</code> off and once with
                 <code>clip_nonnegative</code> off, on the logarithm of positive series, and through quantile paths. Chronos-2 and TimesFM 2.5 ran with their recommended settings,
-                Toto, TiRex, Tabby and TimeH2O with their defaults, and TimesFM 3.0 with those of <code>TimesFM3Evaluator</code>, the class that its benchmarks use. We also ran a least-squares line on the whole history, our ruler, and AutoETS and
+                Toto, TiRex, Tabby and TimeH2O with their defaults, t0-gamma with the four adjustments that its documentation recommends, and TimesFM 3.0 with those of <code>TimesFM3Evaluator</code>, the class that its benchmarks use. We also ran a least-squares line on the whole history, our ruler, and AutoETS and
                 AutoARIMA without seasonality on its last 1&nbsp;024 steps. On the main grid, AutoETS and AutoARIMA end
                 at 8.7 and 6.7 times the best possible.</li>
             <li>The defaults of TimesFM 3.0 turn on the same two options as Timestral. With its clip at zero turned
-                off, its error on the main grid falls from 1.72 to 1.65 times the best possible. Its package fills the unknown
+                off, its error on the main grid falls from 1.72 to 1.65 times the best possible. The four adjustments
+                of t0-gamma include both, and without its clip it goes from 1.97 to 1.91. The package of TimesFM 3.0 fills the unknown
                 steps of a shifted leader with the last known value, so we show TimesFM 3.0 with a shifted leader only when the
                 lead covers the whole horizon.</li>
             <li>Toto 2.0 comes in five sizes, from 4M to 2.5B parameters, and Toto 1.0 has 151M. Both read at most the
@@ -404,7 +413,7 @@
                 weights, which forecasts every horizon in one pass. Its package drops a covariate that is observed over
                 the past only, so it takes a leading series in its shifted form alone.</li>
             <li>TiRex 1.0 and TiRex-2 read at most the last 2&nbsp;048 steps, Tabby the last 8&nbsp;192 minus the
-                horizon, and TimeH2O up to 16&nbsp;384. TiRex-2 forecasts 320 steps in one pass, so beyond them we
+                horizon, TimeH2O up to 16&nbsp;384, and t0-gamma the whole history. TiRex-2 forecasts 320 steps in one pass, so beyond them we
                 extended it in two ways, by blocks fed back as missing values and by quantile paths. Run as here, both
                 TiRex models reproduce the reference forecasts of their own test suites.</li>
             <li>On <a href="https://github.com/layer6ai-labs/SimpleTimeBench" target="_blank"
@@ -412,7 +421,7 @@
                 Layer 6 reported on their measure of bias towards the mean, at 0.70 against 0.69. Our code for the quantile paths gives Chronos-2 the same coverage per
                 block as its own code, to three decimals.</li>
             <li>We used timestral 1.0.0, chronos-forecasting 2.3.2, timesfm 3.0.2 (for TimesFM 2.5 and 3.0), toto-2
-                2.0.0, toto-ts 0.1.4, tirex-ts 1.4.2, the tirex-2 code from its repository, h2ofm 0.43.1, the code that
+                2.0.0, toto-ts 0.1.4, tirex-ts 1.4.2, the tirex-2 code from its repository, h2ofm 0.43.1, tfc-t0 0.6.1, the code that
                 ships with Tabby's weights and statsforecast 2.1.1.</li>
         </ul>
     </details>
