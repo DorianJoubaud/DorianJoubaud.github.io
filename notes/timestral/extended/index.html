@@ -179,7 +179,7 @@
     </p>
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E2__linear_up__C128_H96_n0.01","128 steps of history"],["E1__linear_up__C512_H96_n0.01","512 steps"]],
-            "choices":["timestral-209m","timeh2o","patchtst-fm-r2","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","tirex","tirex-2",["tirex-2/nodiff","opt","TiRex-2, differencing off"],"timer-s1","linreg"],"on":["timestral-209m","chronos-2"]}'></div>
+            "choices":["timestral-209m","timeh2o","patchtst-fm-r2","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma","chronos-2-synth","tabby","tirex","tirex-1.1","tirex-2",["tirex-2/nodiff","opt","TiRex-2, differencing off"],"moirai-2","timer-s1","linreg"],"on":["timestral-209m","chronos-2"]}'></div>
         <figcaption>Each plot shows the first series of the task, not one that we picked. Click a model to add or remove
             it, hover over the plot to read the values, and drag across it to zoom in, with a double-click to zoom back
             out.</figcaption>
@@ -195,7 +195,7 @@
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E1__exp_k1__C512_H96_n0.01","e¹"],["E1__exp_k3__C512_H96_n0.01","e³"],["E1__exp_k5__C512_H96_n0.01","e⁵"],["E1__exp_k10__C512_H96_n0.01","e¹⁰"]],
             "start":3,
-            "choices":["timestral-209m",["timestral-209m/log",null,"on log x"],"timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b",["toto2-2.5b/log",null,"Toto 2.0 2.5B, on log x"],"toto1","t0-gamma","tabby","tirex","tirex-2"],"on":["timestral-209m","timestral-209m/log"]}'></div>
+            "choices":["timestral-209m",["timestral-209m/log",null,"on log x"],"timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b",["toto2-2.5b/log",null,"Toto 2.0 2.5B, on log x"],"toto1","t0-gamma","patchtst-fm-r2","chronos-2-synth","tabby","tirex","tirex-1.1","tirex-2","moirai-2","timer-s1"],"on":["timestral-209m","timestral-209m/log"]}'></div>
         <figcaption>The growth is counted over the 512 steps of context, with 1&nbsp;% multiplicative noise.</figcaption>
     </figure>
 
@@ -208,7 +208,7 @@
     </p>
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E1__level_shift__C512_H96_n0.01","level shift"],["E1__trend_break__C512_H96_n0.01","trend that turns"],["E1__spike__C512_H96_n0.01","spike"],["E1__missing_block__C512_H96_n0.01","gap"],["E1__sine_p300__C512_H96_n0.01","slow cycle"],["E1__chirp__C512_H96_n0.01","chirp"]],
-            "choices":["timestral-209m","timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","tirex","tirex-2"],"on":["timestral-209m","chronos-2"]}'></div>
+            "choices":["timestral-209m","timeh2o","chronos-2","timesfm-2.5","timesfm-3","toto2-2.5b","toto1","t0-gamma","patchtst-fm-r2","chronos-2-synth","tabby","tirex","tirex-1.1","tirex-2","moirai-2","timer-s1"],"on":["timestral-209m","chronos-2"]}'></div>
     </figure>
 
     <h2 id="horizon">Long horizons</h2>
@@ -220,7 +220,7 @@
     </p>
     <figure class="fig">
         <div class="fig__frame fc" data-fc='{"cells":[["E3__rw__C4096_H4096_n0","random walk"],["E3__linear_up__C4096_H4096_n0.01","line"]],
-            "choices":["timestral-209m","timeh2o","chronos-2",["timesfm-2.5/basehead",null,"TimesFM 2.5"],"timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","patchtst-fm-r2","chronos-2-synth","moirai-2","timer-s1","linreg"],
+            "choices":["timestral-209m","timeh2o","chronos-2",["timesfm-2.5/basehead",null,"TimesFM 2.5"],"timesfm-3","toto2-2.5b","toto1","t0-gamma","tabby","tirex","tirex-1.1","tirex-2/nanfeed","patchtst-fm-r2","chronos-2-synth","moirai-2","timer-s1","linreg"],
             "on":["timestral-209m","chronos-2","timesfm-3"],"rule":[1024,"new block"],"ruleKey":"new block, where Timestral feeds back its median","every":1024,"blocks":true,"cover":true}'></div>
         <figcaption>The models forecast 4&nbsp;096 steps ahead from 4&nbsp;096 steps of history. At each dashed line,
             Timestral feeds back the median of the previous block. TimesFM 2.5 feeds its median back every 128 steps
