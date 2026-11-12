@@ -187,22 +187,49 @@
     function draw(F) {
         var box;
         if ((box = document.getElementById('fig-overall'))) {
-            var rows = F.overall.filter(function (r) { return colorOf(r.model) !== C.classical; }).map(function (r) {
-                return { label: NAMES[r.model], value: r.value, color: colorOf(r.model) };
-            });
-            bars(box, rows, { ref: 1, aria: 'Average error relative to the best possible forecast, by model.' });
-            // the original study and the extended one share this script: a family is in the legend when its bars are there
-            var has = {};
-            F.overall.forEach(function (r) { has[r.model] = true; });
-            var fam = [['timeh2o', C.timeh2o, 'TimeH2O'], ['timestral-209m', C.timestral, 'Timestral'], ['patchtst-fm-r2', C.ptst, 'PatchTST-FM r2'], ['chronos-2', C.chronos, 'Chronos-2'],
-                       ['chronos-2-synth', C.chronos2s, 'Chronos-2-Synth'],
-                       ['timesfm-2.5', C.timesfm, 'TimesFM 2.5'], ['timesfm-3', C.timesfm3, 'TimesFM 3.0'], ['toto2-2.5b', C.toto, 'Toto 2.0'],
-                       ['toto1', C.toto1, 'Toto 1.0, generative'], ['t0-gamma', C.t0, 't0-gamma'], ['tabby', C.tabby, 'Tabby'], ['tirex', C.tirex, 'TiRex 1.0'],
-                       ['tirex-1.1', C.tirex11, 'TiRex 1.1'], ['tirex-2', C.tirex2, 'TiRex-2'], ['moirai-2', C.moirai2, 'Moirai 2.0'],
-                       ['timer-s1', C.timers1, 'Timer-S1']];
-            legend(box, fam.filter(function (f) { return has[f[0]]; }).map(function (f) { return { color: f[1], label: f[2] }; })
-                           .concat([{ kind: 'dash', label: 'best possible (1)' }]));
-            table(box, ['model', 'error / best possible'], F.overall.map(function (r) { return [NAMES[r.model], fmt(r.value)]; }));
+            // the extended study also gives the score on each kind of series: one button per view above the bars
+            var views = [{ label: 'all ' + F.overall_n + ' tasks', sub: 'the ' + F.overall_n + ' tasks of the main grid', rows: F.overall }]
+                .concat((F.overall_groups || []).map(function (g) {
+                    return { label: g.label, sub: 'the ' + g.n + ' ' + g.sub, rows: g.rows };
+                }));
+            var subtitle = box.parentNode.querySelector('.fig__sub');
+            var overallBox = box;
+            (function show(cur) {
+                var box = overallBox, all = views[cur].rows;
+                box.innerHTML = '';
+                if (views.length > 1) {
+                    var bar = document.createElement('div');
+                    bar.className = 'fig__views';
+                    views.forEach(function (v, i) {
+                        var b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'chip' + (i === cur ? ' chip--on' : '');
+                        b.setAttribute('aria-pressed', i === cur ? 'true' : 'false');
+                        b.textContent = v.label;
+                        b.addEventListener('click', function () { show(i); });
+                        bar.appendChild(b);
+                    });
+                    box.appendChild(bar);
+                    if (subtitle) subtitle.textContent = 'Geometric mean over ' + views[cur].sub + ', 1 is the best possible';
+                }
+                var rows = all.filter(function (r) { return colorOf(r.model) !== C.classical; }).map(function (r) {
+                    return { label: NAMES[r.model], value: r.value, color: colorOf(r.model) };
+                });
+                bars(box, rows, { ref: 1, aria: 'Average error relative to the best possible forecast, by model'
+                                                 + (views.length > 1 ? ', over ' + views[cur].sub : '') + '.' });
+                // the original study and the extended one share this script: a family is in the legend when its bars are there
+                var has = {};
+                F.overall.forEach(function (r) { has[r.model] = true; });
+                var fam = [['timeh2o', C.timeh2o, 'TimeH2O'], ['timestral-209m', C.timestral, 'Timestral'], ['patchtst-fm-r2', C.ptst, 'PatchTST-FM r2'], ['chronos-2', C.chronos, 'Chronos-2'],
+                           ['chronos-2-synth', C.chronos2s, 'Chronos-2-Synth'],
+                           ['timesfm-2.5', C.timesfm, 'TimesFM 2.5'], ['timesfm-3', C.timesfm3, 'TimesFM 3.0'], ['toto2-2.5b', C.toto, 'Toto 2.0'],
+                           ['toto1', C.toto1, 'Toto 1.0, generative'], ['t0-gamma', C.t0, 't0-gamma'], ['tabby', C.tabby, 'Tabby'], ['tirex', C.tirex, 'TiRex 1.0'],
+                           ['tirex-1.1', C.tirex11, 'TiRex 1.1'], ['tirex-2', C.tirex2, 'TiRex-2'], ['moirai-2', C.moirai2, 'Moirai 2.0'],
+                           ['timer-s1', C.timers1, 'Timer-S1']];
+                legend(box, fam.filter(function (f) { return has[f[0]]; }).map(function (f) { return { color: f[1], label: f[2] }; })
+                               .concat([{ kind: 'dash', label: 'best possible (1)' }]));
+                table(box, ['model', 'error / best possible'], all.map(function (r) { return [NAMES[r.model], fmt(r.value)]; }));
+            })(0);
         }
         if ((box = document.getElementById('fig-cov'))) {
             var LBL = { known_link_rw: 'y = 2c + 1, c a random walk', known_link_ar1: 'y = 2c + 1, c an AR(1)',

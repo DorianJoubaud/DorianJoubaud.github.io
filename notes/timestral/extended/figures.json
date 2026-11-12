@@ -102,6 +102,332 @@
   }
  ],
  "overall_n": 76,
+ "overall_groups": [
+  {
+   "key": "random",
+   "label": "random processes",
+   "sub": "random processes (noise, random walks, AR(1))",
+   "n": 12,
+   "rows": [
+    {
+     "model": "timeh2o",
+     "value": 1.0398
+    },
+    {
+     "model": "tirex-2",
+     "value": 1.0501
+    },
+    {
+     "model": "chronos-2",
+     "value": 1.0583
+    },
+    {
+     "model": "timestral-5m",
+     "value": 1.0583
+    },
+    {
+     "model": "timestral-123m",
+     "value": 1.0589
+    },
+    {
+     "model": "timestral-209m",
+     "value": 1.0596
+    },
+    {
+     "model": "timestral-28m",
+     "value": 1.0597
+    },
+    {
+     "model": "timesfm-3",
+     "value": 1.0641
+    },
+    {
+     "model": "t0-gamma",
+     "value": 1.0645
+    },
+    {
+     "model": "chronos-2-synth",
+     "value": 1.0697
+    },
+    {
+     "model": "toto2-313m",
+     "value": 1.0706
+    },
+    {
+     "model": "tirex",
+     "value": 1.0714
+    },
+    {
+     "model": "toto2-1b",
+     "value": 1.072
+    },
+    {
+     "model": "toto2-2.5b",
+     "value": 1.0734
+    },
+    {
+     "model": "timesfm-2.5",
+     "value": 1.0755
+    },
+    {
+     "model": "toto2-22m",
+     "value": 1.0776
+    },
+    {
+     "model": "toto1",
+     "value": 1.0834
+    },
+    {
+     "model": "toto2-4m",
+     "value": 1.084
+    },
+    {
+     "model": "tabby",
+     "value": 1.0849
+    },
+    {
+     "model": "tirex-1.1",
+     "value": 1.0854
+    },
+    {
+     "model": "patchtst-fm-r2",
+     "value": 1.0881
+    },
+    {
+     "model": "autoarima",
+     "value": 1.0956
+    },
+    {
+     "model": "moirai-2",
+     "value": 1.112
+    },
+    {
+     "model": "autoets",
+     "value": 1.1706
+    },
+    {
+     "model": "timer-s1",
+     "value": 1.2018
+    }
+   ]
+  },
+  {
+   "key": "shapes10",
+   "label": "shapes, 10\u00a0% noise",
+   "sub": "shapes with 10\u00a0% noise",
+   "n": 32,
+   "rows": [
+    {
+     "model": "timeh2o",
+     "value": 1.2092
+    },
+    {
+     "model": "timestral-209m",
+     "value": 1.2105
+    },
+    {
+     "model": "chronos-2",
+     "value": 1.2183
+    },
+    {
+     "model": "timestral-123m",
+     "value": 1.2289
+    },
+    {
+     "model": "chronos-2-synth",
+     "value": 1.2545
+    },
+    {
+     "model": "patchtst-fm-r2",
+     "value": 1.2675
+    },
+    {
+     "model": "timestral-28m",
+     "value": 1.3044
+    },
+    {
+     "model": "timesfm-3",
+     "value": 1.3304
+    },
+    {
+     "model": "timestral-5m",
+     "value": 1.3528
+    },
+    {
+     "model": "timesfm-2.5",
+     "value": 1.3971
+    },
+    {
+     "model": "toto2-2.5b",
+     "value": 1.4869
+    },
+    {
+     "model": "t0-gamma",
+     "value": 1.5293
+    },
+    {
+     "model": "toto2-1b",
+     "value": 1.5312
+    },
+    {
+     "model": "toto2-22m",
+     "value": 1.5355
+    },
+    {
+     "model": "toto2-313m",
+     "value": 1.5487
+    },
+    {
+     "model": "toto1",
+     "value": 1.5572
+    },
+    {
+     "model": "toto2-4m",
+     "value": 1.6174
+    },
+    {
+     "model": "tabby",
+     "value": 1.6678
+    },
+    {
+     "model": "tirex",
+     "value": 1.7376
+    },
+    {
+     "model": "tirex-1.1",
+     "value": 1.754
+    },
+    {
+     "model": "moirai-2",
+     "value": 1.9829
+    },
+    {
+     "model": "timer-s1",
+     "value": 2.0458
+    },
+    {
+     "model": "tirex-2",
+     "value": 2.3282
+    },
+    {
+     "model": "autoarima",
+     "value": 4.2619
+    },
+    {
+     "model": "autoets",
+     "value": 5.4414
+    }
+   ]
+  },
+  {
+   "key": "shapes1",
+   "label": "shapes, 1\u00a0% noise",
+   "sub": "shapes with 1\u00a0% noise",
+   "n": 32,
+   "rows": [
+    {
+     "model": "timeh2o",
+     "value": 1.642
+    },
+    {
+     "model": "timestral-209m",
+     "value": 2.2383
+    },
+    {
+     "model": "timestral-123m",
+     "value": 2.3474
+    },
+    {
+     "model": "patchtst-fm-r2",
+     "value": 2.3747
+    },
+    {
+     "model": "toto2-2.5b",
+     "value": 2.639
+    },
+    {
+     "model": "timesfm-3",
+     "value": 2.667
+    },
+    {
+     "model": "timestral-28m",
+     "value": 2.9834
+    },
+    {
+     "model": "toto2-1b",
+     "value": 3.0883
+    },
+    {
+     "model": "toto2-313m",
+     "value": 3.1075
+    },
+    {
+     "model": "t0-gamma",
+     "value": 3.1903
+    },
+    {
+     "model": "chronos-2-synth",
+     "value": 3.358
+    },
+    {
+     "model": "chronos-2",
+     "value": 3.4906
+    },
+    {
+     "model": "timesfm-2.5",
+     "value": 3.7012
+    },
+    {
+     "model": "timestral-5m",
+     "value": 3.7925
+    },
+    {
+     "model": "toto2-22m",
+     "value": 4.0434
+    },
+    {
+     "model": "toto1",
+     "value": 4.1722
+    },
+    {
+     "model": "tabby",
+     "value": 5.585
+    },
+    {
+     "model": "toto2-4m",
+     "value": 6.2011
+    },
+    {
+     "model": "tirex-1.1",
+     "value": 7.1264
+    },
+    {
+     "model": "tirex-2",
+     "value": 7.466
+    },
+    {
+     "model": "moirai-2",
+     "value": 7.8945
+    },
+    {
+     "model": "tirex",
+     "value": 7.9284
+    },
+    {
+     "model": "timer-s1",
+     "value": 9.6454
+    },
+    {
+     "model": "autoarima",
+     "value": 20.8684
+    },
+    {
+     "model": "autoets",
+     "value": 29.3214
+    }
+   ]
+  }
+ ],
  "cov": [
   {
    "task": "known_link_rw",
